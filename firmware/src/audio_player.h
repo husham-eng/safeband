@@ -1,0 +1,28 @@
+// Plays WAV clips from LittleFS (and simple beep patterns) through an I2S
+// amplifier such as the MAX98357A. Playback runs in its own FreeRTOS task, so
+// calls from loop() or Bluetooth callbacks return immediately.
+#pragma once
+
+#include <stdint.h>
+
+enum class Beep : uint8_t {
+  Ack,          // short confirmation
+  MissingClip,  // a requested clip is not stored on the band
+  LostAlert,    // phone out of range and no CLIP_OUT_OF_RANGE stored
+  FindMe,       // loud repeating chirp so the parent can locate the band
+};
+
+namespace Audio {
+using StateCallback = void (*)();
+
+bool begin(StateCallback onStateChange);
+// Queue a clip; interrupts whatever is playing. Falls back to a beep when
+// the clip does not exist.
+void playClip(uint8_t id);
+void playBeep(Beep b);
+void stop();
+void setVolume(uint8_t percent);  // 0-100, saved across restarts
+uint8_t volume();
+bool isPlaying();
+uint8_t currentClip();  // 0xFF when idle or playing a beep
+}  // namespace Audio
