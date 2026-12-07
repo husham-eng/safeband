@@ -341,6 +341,8 @@ uint8_t currentClip() { return playingClip; }
 bool canPlay(uint8_t id) { return ClipStore::exists(id); }
 const char* outputName() { return kDac ? "dac" : "i2s"; }
 
+bool testCommand(char) { return false; }
+
 void release() {
   stop();
   delay(50);

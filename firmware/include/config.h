@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 // Firmware identity
 // ---------------------------------------------------------------------------
-#define SAFEBAND_FW_VERSION      "0.2.2"
+#define SAFEBAND_FW_VERSION      "0.2.3"
 #define SAFEBAND_PROTOCOL_VERSION 1
 #define SAFEBAND_NAME_PREFIX     "SafeBand-"   // + last 4 hex digits of MAC
 

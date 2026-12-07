@@ -134,12 +134,16 @@ void updateBattery(uint32_t now) {
 //   0-9     play message 0-9
 //   i       print version, sound output and stored messages
 //   x       stop
+//   p       buzzer: switch active/passive type (remembered)
+//   f       buzzer: next tone 2000-4000 Hz for a passive buzzer (remembered)
 //   h       pin test: D25 fully ON (3.3 V) for 5 s, then the band restarts
 //   r       DAC test: D25 rises slowly 0 -> 3.2 V over 8 s, then the band restarts
 void handleSerial() {
   while (Serial.available()) {
     const char c = Serial.read();
-    if (c >= '0' && c <= '9') {
+    if (Audio::testCommand(c)) {
+      // handled by the sound back end
+    } else if (c >= '0' && c <= '9') {
       Audio::playClip(c - '0');
     } else if (c == 't') {
       Serial.println("[test] 1 kHz tone for 5 s");

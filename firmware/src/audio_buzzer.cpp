@@ -15,9 +15,9 @@ struct Step {
   uint16_t off;
 };
 
-constexpr uint16_t S = 120;  // short beep
-constexpr uint16_t L = 450;  // long beep
-constexpr uint16_t G = 150;  // gap between beeps
+constexpr uint16_t S = 300;  // short beep
+constexpr uint16_t L = 900;  // long beep
+constexpr uint16_t G = 250;  // gap between beeps
 constexpr size_t kMaxSteps = 16;
 
 enum class CmdType : uint8_t { Clip, Beep };
@@ -33,31 +33,46 @@ volatile uint8_t playingClip = 0xFF;
 volatile uint8_t vol = AUDIO_DEFAULT_VOLUME;
 Audio::StateCallback stateCb = nullptr;
 
-#if BUZZER_PASSIVE
+// Buzzer type and tone can be changed from the serial monitor (p / f) and are
+// remembered, so no rebuild is needed to find what sounds loudest.
 constexpr uint8_t kLedcChannel = 4;  // channels 0-3 left free
-#endif
+constexpr uint16_t kTones[] = {2000, 2300, 2700, 3100, 3500, 4000};
+bool passive = BUZZER_PASSIVE;
+uint16_t toneHz = BUZZER_TONE_HZ;
+bool ledcOn = false;
 
 void buzz(bool on) {
-#if BUZZER_PASSIVE
-  if (on) {
+  if (passive && on) {
+    // Square wave at 50 % duty: the loudest drive for a passive buzzer.
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-    ledcAttach(PIN_BUZZER, BUZZER_TONE_HZ, 8);
-    ledcWriteTone(PIN_BUZZER, BUZZER_TONE_HZ);
+    ledcAttach(PIN_BUZZER, toneHz, 8);
+    ledcWriteTone(PIN_BUZZER, toneHz);
 #else
-    ledcSetup(kLedcChannel, BUZZER_TONE_HZ, 8);
+    ledcSetup(kLedcChannel, toneHz, 8);
     ledcAttachPin(PIN_BUZZER, kLedcChannel);
-    ledcWriteTone(kLedcChannel, BUZZER_TONE_HZ);
+    ledcWriteTone(kLedcChannel, toneHz);
 #endif
+    ledcOn = true;
     return;
   }
+  if (ledcOn) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-  ledcDetach(PIN_BUZZER);
+    ledcDetach(PIN_BUZZER);
 #else
-  ledcDetachPin(PIN_BUZZER);
+    ledcDetachPin(PIN_BUZZER);
 #endif
-  pinMode(PIN_BUZZER, OUTPUT);
-#endif
+    pinMode(PIN_BUZZER, OUTPUT);
+    ledcOn = false;
+  }
   digitalWrite(PIN_BUZZER, (on != (bool)BUZZER_ACTIVE_LOW) ? HIGH : LOW);
+}
+
+void saveSettings() {
+  Preferences prefs;
+  prefs.begin("safeband", false);
+  prefs.putBool("bzPassive", passive);
+  prefs.putUShort("bzTone", toneHz);
+  prefs.end();
 }
 
 // Waits up to ms, returning early (false) when a new command arrives.
@@ -84,7 +99,7 @@ void run(const Step* steps, size_t n, uint8_t repeat, uint16_t pauseMs) {
 }
 
 void beepPattern(Beep b) {
-  static const Step ack[] = {{60, 0}};
+  static const Step ack[] = {{150, 0}};
   static const Step missing[] = {{S, G}, {S, 0}};
   static const Step lost[] = {{300, 150}, {300, 150}, {300, 0}};
   static const Step findMe[] = {{150, 100}, {150, 0}};
@@ -184,12 +199,14 @@ bool begin(StateCallback onStateChange) {
   Preferences prefs;
   prefs.begin("safeband", true);
   vol = prefs.getUChar("volume", AUDIO_DEFAULT_VOLUME);
+  passive = prefs.getBool("bzPassive", BUZZER_PASSIVE);
+  toneHz = prefs.getUShort("bzTone", BUZZER_TONE_HZ);
   prefs.end();
 
   queue = xQueueCreate(4, sizeof(Cmd));
   xTaskCreatePinnedToCore(buzzerTask, "buzzer", 3072, nullptr, 5, nullptr, 1);
-  Serial.printf("[audio] buzzer on GPIO%d (%s, %s)\n", PIN_BUZZER, BUZZER_ACTIVE_LOW ? "active-low" : "active-high",
-                BUZZER_PASSIVE ? "passive" : "active");
+  Serial.printf("[audio] buzzer on GPIO%d (%s, %s, tone %u Hz)\n", PIN_BUZZER,
+                BUZZER_ACTIVE_LOW ? "active-low" : "active-high", passive ? "passive" : "active", toneHz);
   return true;
 }
 
@@ -218,6 +235,28 @@ uint8_t currentClip() { return playingClip; }
 bool canPlay(uint8_t id) { return id < AUDIO_MAX_CLIPS; }
 const char* outputName() { return "buzzer"; }
 void release() { stop(); }
+
+bool testCommand(char c) {
+  if (c == 'p') {
+    stop();
+    vTaskDelay(pdMS_TO_TICKS(50));
+    passive = !passive;
+    buzz(false);
+    saveSettings();
+    Serial.printf("[buzzer] type = %s (saved). Type t to hear it.\n", passive ? "passive" : "active");
+    return true;
+  }
+  if (c == 'f') {
+    size_t i = 0;
+    while (i < sizeof(kTones) / sizeof(kTones[0]) && kTones[i] != toneHz) i++;
+    toneHz = kTones[(i + 1) % (sizeof(kTones) / sizeof(kTones[0]))];
+    saveSettings();
+    Serial.printf("[buzzer] tone = %u Hz (saved, passive buzzer only)\n", toneHz);
+    playBeep(Beep::TestTone);
+    return true;
+  }
+  return false;
+}
 
 }  // namespace Audio
 

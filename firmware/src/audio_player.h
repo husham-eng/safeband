@@ -33,4 +33,6 @@ bool canPlay(uint8_t id);
 const char* outputName();  // "i2s", "dac" or "buzzer", reported in the Info characteristic
 // Stops sound and frees the output hardware (pin tests). Restart afterwards.
 void release();
+// Extra serial test commands of the sound back end (buzzer: p, f). True if handled.
+bool testCommand(char c);
 }  // namespace Audio
