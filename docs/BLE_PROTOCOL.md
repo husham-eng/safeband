@@ -99,6 +99,8 @@ Text like `fw=0.2.0;proto=1;clips=32;maxClip=524288;free=1234567;audio=buzzer`.
 
 - `i2s`: amplifier + speaker. `PLAY` plays the stored WAV clip; a missing clip
   gives a short beep and result `NotFound`.
+- `dac`: ESP32 built-in DAC driving a small amplifier and speaker. Same
+  behaviour as `i2s` (voice clips).
 - `buzzer`: buzzer module, **no voice**. `PLAY` with any id 0–31 plays that
   id's beep pattern and returns `Ok`; uploads still work but are not heard.
   The app should say "beep mode" next to the message buttons and may hide

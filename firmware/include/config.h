@@ -21,8 +21,12 @@
 // Sound output. Pick one:
 //   AUDIO_OUTPUT_BUZZER : buzzer module (beep patterns only, no voice)
 //   AUDIO_OUTPUT_I2S    : MAX98357A amplifier + speaker (plays the voice clips)
+//   AUDIO_OUTPUT_DAC    : ESP32 built-in DAC on GPIO25 -> small amplifier
+//                         (PAM8403 / LM386) -> speaker (plays the voice clips).
+//                         Never connect a speaker straight to a GPIO pin.
 #define AUDIO_OUTPUT_I2S     1
 #define AUDIO_OUTPUT_BUZZER  2
+#define AUDIO_OUTPUT_DAC     3   // output pin is fixed: GPIO25 (DAC1)
 #ifndef AUDIO_OUTPUT
 #define AUDIO_OUTPUT         AUDIO_OUTPUT_BUZZER
 #endif

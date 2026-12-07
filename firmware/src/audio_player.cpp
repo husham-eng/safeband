@@ -1,5 +1,5 @@
 #include "config.h"
-#if AUDIO_OUTPUT == AUDIO_OUTPUT_I2S
+#if AUDIO_OUTPUT == AUDIO_OUTPUT_I2S || AUDIO_OUTPUT == AUDIO_OUTPUT_DAC
 #include "audio_player.h"
 
 #include <Arduino.h>
@@ -46,8 +46,10 @@ void notify() {
   if (stateCb) stateCb();
 }
 
+constexpr bool kDac = AUDIO_OUTPUT == AUDIO_OUTPUT_DAC;
+
 void ampEnable(bool on) {
-#if PIN_AMP_SD >= 0
+#if PIN_AMP_SD >= 0 && AUDIO_OUTPUT == AUDIO_OUTPUT_I2S
   digitalWrite(PIN_AMP_SD, on ? HIGH : LOW);
   if (on) delay(5);  // amp wake-up time
 #endif
@@ -69,6 +71,10 @@ inline int16_t scale(int32_t s) {
 
 void writeFrames(size_t frames) {
   size_t written = 0;
+  if (kDac) {
+    // The built-in DAC takes unsigned samples (0x8000 = silence).
+    for (size_t i = 0; i < frames * 2; i++) frameBuf[i] ^= (int16_t)0x8000;
+  }
   i2s_write(kPort, frameBuf, frames * 2 * sizeof(int16_t), &written, portMAX_DELAY);
 }
 
@@ -233,7 +239,7 @@ namespace Audio {
 
 bool begin(StateCallback onStateChange) {
   stateCb = onStateChange;
-#if PIN_AMP_SD >= 0
+#if PIN_AMP_SD >= 0 && AUDIO_OUTPUT == AUDIO_OUTPUT_I2S
   pinMode(PIN_AMP_SD, OUTPUT);
 #endif
   ampEnable(false);
@@ -249,7 +255,8 @@ bool begin(StateCallback onStateChange) {
   cfg.sample_rate = kDefaultRate;
   cfg.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
   cfg.channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT;
-  cfg.communication_format = I2S_COMM_FORMAT_STAND_I2S;
+  cfg.communication_format = kDac ? I2S_COMM_FORMAT_STAND_MSB : I2S_COMM_FORMAT_STAND_I2S;
+  if (kDac) cfg.mode = (i2s_mode_t)(cfg.mode | I2S_MODE_DAC_BUILT_IN);
   cfg.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;
   cfg.dma_buf_count = 6;
   cfg.dma_buf_len = kFramesPerBlock;
@@ -263,7 +270,15 @@ bool begin(StateCallback onStateChange) {
   pins.data_out_num = PIN_I2S_DOUT;
   pins.data_in_num = I2S_PIN_NO_CHANGE;
 
-  if (i2s_driver_install(kPort, &cfg, 0, nullptr) != ESP_OK || i2s_set_pin(kPort, &pins) != ESP_OK) {
+#if AUDIO_OUTPUT == AUDIO_OUTPUT_DAC
+  // Built-in DAC: right channel = DAC1 = GPIO25.
+  (void)pins;
+  const bool ok = i2s_driver_install(kPort, &cfg, 0, nullptr) == ESP_OK && i2s_set_pin(kPort, nullptr) == ESP_OK &&
+                  i2s_set_dac_mode(I2S_DAC_CHANNEL_RIGHT_EN) == ESP_OK;
+#else
+  const bool ok = i2s_driver_install(kPort, &cfg, 0, nullptr) == ESP_OK && i2s_set_pin(kPort, &pins) == ESP_OK;
+#endif
+  if (!ok) {
     Serial.println("[audio] I2S init failed");
     return false;
   }
@@ -296,8 +311,8 @@ uint8_t volume() { return vol; }
 bool isPlaying() { return playing; }
 uint8_t currentClip() { return playingClip; }
 bool canPlay(uint8_t id) { return ClipStore::exists(id); }
-const char* outputName() { return "i2s"; }
+const char* outputName() { return kDac ? "dac" : "i2s"; }
 
 }  // namespace Audio
 
-#endif  // AUDIO_OUTPUT == AUDIO_OUTPUT_I2S
+#endif  // AUDIO_OUTPUT == AUDIO_OUTPUT_I2S || AUDIO_OUTPUT == AUDIO_OUTPUT_DAC
