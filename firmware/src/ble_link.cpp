@@ -76,10 +76,10 @@ void buildStatus(uint8_t out[16]) {
 
 void updateInfo() {
   if (!infoChar) return;
-  char buf[96];
-  snprintf(buf, sizeof(buf), "fw=%s;proto=%d;clips=%d;maxClip=%d;free=%lu", SAFEBAND_FW_VERSION,
+  char buf[128];
+  snprintf(buf, sizeof(buf), "fw=%s;proto=%d;clips=%d;maxClip=%d;free=%lu;audio=%s", SAFEBAND_FW_VERSION,
            SAFEBAND_PROTOCOL_VERSION, AUDIO_MAX_CLIPS, AUDIO_MAX_CLIP_BYTES,
-           (unsigned long)ClipStore::freeBytes());
+           (unsigned long)ClipStore::freeBytes(), Audio::outputName());
   infoChar->setValue(buf);
 }
 
@@ -111,7 +111,7 @@ void handleCommand(const uint8_t* d, size_t n) {
     case CMD_PLAY:
       if (n < 2 || d[1] >= AUDIO_MAX_CLIPS) return finish(op, R::BadRequest);
       Audio::playClip(d[1]);
-      return finish(op, ClipStore::exists(d[1]) ? R::Ok : R::NotFound);
+      return finish(op, Audio::canPlay(d[1]) ? R::Ok : R::NotFound);
     case CMD_STOP:
       Audio::stop();
       return finish(op, R::Ok);

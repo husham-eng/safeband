@@ -9,6 +9,7 @@
 
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include <driver/dac.h>
 
 #include "audio_player.h"
 #include "battery.h"
@@ -104,7 +105,7 @@ void updateLostAlert(uint32_t now) {
   if (lastLostAlert && now - lastLostAlert < LOST_ALERT_REPEAT_MS) return;
   lastLostAlert = now;
   Serial.println("[main] phone lost: playing come-back alert");
-  if (ClipStore::exists(CLIP_OUT_OF_RANGE)) {
+  if (Audio::canPlay(CLIP_OUT_OF_RANGE)) {
     Audio::playClip(CLIP_OUT_OF_RANGE);
   } else {
     Audio::playBeep(Beep::LostAlert);
@@ -116,8 +117,8 @@ void updateBattery(uint32_t now) {
     lastBatteryRead = now ? now : 1;
     const uint8_t pct = Battery::percent();
     BleLink::setBattery(pct);
-    BleLink::setLowBattery(pct <= BATTERY_LOW_PCT);
-    lowBattery = pct <= BATTERY_LOW_PCT;
+    lowBattery = pct != 0xFF && pct <= BATTERY_LOW_PCT;  // 0xFF = no battery (USB power)
+    BleLink::setLowBattery(lowBattery);
   }
   // Low battery: a short red blink every 5 s on top of the normal pattern.
   if (lowBattery && now - lastLowBatteryFlash >= 5000) {
@@ -126,6 +127,66 @@ void updateBattery(uint32_t now) {
   }
 }
 }  // namespace
+
+// Serial monitor test commands (type a letter or digit in the monitor):
+//   t       1 kHz tone on the speaker for 5 s
+//   s       slow 1 Hz wave for 10 s: a multimeter on D25 swings ~0.7-2.6 V
+//   0-9     play message 0-9
+//   i       print version, sound output and stored messages
+//   x       stop
+//   p       buzzer: switch active/passive type (remembered)
+//   f       buzzer: next tone 2000-5000 Hz for a passive buzzer (remembered)
+//   d       buzzer: reset type, trigger and tone to the defaults in config.h
+//   l       buzzer: switch LOW/HIGH trigger, HIGH when driven through an NPN (remembered)
+//   h       pin test: D25 fully ON (3.3 V) for 5 s, then the band restarts
+//   r       DAC test: D25 rises slowly 0 -> 3.2 V over 8 s, then the band restarts
+void handleSerial() {
+  while (Serial.available()) {
+    const char c = Serial.read();
+    if (Audio::testCommand(c)) {
+      // handled by the sound back end
+    } else if (c >= '0' && c <= '9') {
+      Audio::playClip(c - '0');
+    } else if (c == 't') {
+      Serial.println("[test] 1 kHz tone for 5 s");
+      Audio::playBeep(Beep::TestTone);
+    } else if (c == 's') {
+      Serial.println("[test] slow wave for 10 s: measure D25 to GND with a multimeter (DC volts)");
+      Audio::playBeep(Beep::TestSlow);
+    } else if (c == 'x') {
+      Audio::stop();
+      Serial.println("[test] stop");
+    } else if (c == 'h') {
+      Serial.println("[test] D25 = 3.3 V for 5 s (LED on D25 should be bright, multimeter ~3.3 V)");
+      Audio::release();
+      dac_output_disable(DAC_CHANNEL_1);
+      pinMode(25, OUTPUT);
+      digitalWrite(25, HIGH);
+      delay(5000);
+      digitalWrite(25, LOW);
+      Serial.println("[test] D25 = 0 V. Restarting...");
+      delay(200);
+      ESP.restart();
+    } else if (c == 'r') {
+      Serial.println("[test] D25 rising 0 -> 3.2 V over 8 s (DAC). LED lights up near the end");
+      Audio::release();
+      for (int v = 0; v <= 255; v++) {
+        dacWrite(25, v);
+        if (v % 32 == 0) Serial.printf("[test] D25 about %.1f V\n", v * 3.3 / 255);
+        delay(31);
+      }
+      delay(2000);
+      dacWrite(25, 0);
+      Serial.println("[test] done. Restarting...");
+      delay(200);
+      ESP.restart();
+    } else if (c == 'i') {
+      Serial.printf("[info] SafeBand firmware %s, sound output %s, volume %u%%, messages stored mask 0x%08lx\n",
+                    SAFEBAND_FW_VERSION, Audio::outputName(), Audio::volume(),
+                    (unsigned long)ClipStore::clipMask());
+    }
+  }
+}
 
 void setup() {
   Serial.begin(115200);
@@ -140,6 +201,8 @@ void setup() {
   checkFactoryReset();
 
   Audio::playBeep(Beep::Ack);  // "I'm on"
+  Serial.printf("SafeBand firmware %s ready, sound output %s. Type i, t, s or 0-9 here to test.\n",
+                SAFEBAND_FW_VERSION, Audio::outputName());
 }
 
 void loop() {
@@ -154,6 +217,7 @@ void loop() {
     BleLink::setFindMeActive(false);
   }
 
+  handleSerial();
   Leds::update();
   delay(10);
 }

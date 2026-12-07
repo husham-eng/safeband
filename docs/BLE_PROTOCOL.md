@@ -16,7 +16,7 @@ Scan with a filter on the service UUID.
 
 - Pairing uses **passkey entry with bonding** (LE Secure Connections, MITM).
   The band shows nothing; the 6-digit PIN is printed on the band
-  (`PAIRING_PASSKEY` in `firmware/include/config.h`). Android shows its own
+  (`PAIRING_PASSKEY` in `firmware/include/secrets.h`, default in `config.h`). Android shows its own
   PIN dialog the first time; after that the bond is reused.
 - Every characteristic of the SafeBand service needs an **authenticated**
   link. On Android, call `createBond()` (or just write: Android starts pairing
@@ -93,7 +93,24 @@ board). Max 512 KB per clip.
 
 ### Info (`0005`)
 
-Text like `fw=0.1.0;proto=1;clips=32;maxClip=524288;free=1234567`.
+Text like `fw=0.2.0;proto=1;clips=32;maxClip=524288;free=1234567;audio=buzzer`.
+
+`audio` is the band's sound output:
+
+- `i2s`: amplifier + speaker. `PLAY` plays the stored WAV clip; a missing clip
+  gives a short beep and result `NotFound`.
+- `dac`: ESP32 built-in DAC driving a small amplifier and speaker (PAM8403,
+  LM386, or an ISD1820 board in feed-through mode). Same behaviour as `i2s`
+  (voice clips). This is the firmware default from 0.2.0.
+- `buzzer`: buzzer module, **no voice**. `PLAY` with any id 0–31 plays that
+  id's beep pattern and returns `Ok`; uploads still work but are not heard.
+  The app should say "beep mode" next to the message buttons and may hide
+  recording/upload. `SET_VOLUME` 0 mutes, any other value is full volume.
+  If an ISD1820 module is fitted (`PIN_ISD_PLAYL`), message `ISD_CLIP_ID`
+  (31 by default) plays the one voice message recorded on that module.
+
+Firmware 0.1.0 has no `audio` key: treat it as `i2s`. Battery level reads
+`0xFF` (unknown) when no battery is wired (USB power).
 
 ## Suggested clip ids
 
