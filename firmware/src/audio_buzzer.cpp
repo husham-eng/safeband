@@ -93,6 +93,12 @@ void beepPattern(Beep b) {
     case Beep::MissingClip: run(missing, 2, 1, 0); break;
     case Beep::LostAlert: run(lost, 3, 2, 700); break;
     case Beep::FindMe: run(findMe, 2, FIND_ME_DURATION_MS / 1000, 600); break;
+    case Beep::TestTone:
+    case Beep::TestSlow: {
+      static const Step longBeep[] = {{2000, 0}};
+      run(longBeep, 1, 1, 0);
+      break;
+    }
   }
 }
 

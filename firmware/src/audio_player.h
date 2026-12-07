@@ -11,6 +11,8 @@ enum class Beep : uint8_t {
   MissingClip,  // a requested clip is not stored on the band
   LostAlert,    // phone out of range and no CLIP_OUT_OF_RANGE stored
   FindMe,       // loud repeating chirp so the parent can locate the band
+  TestTone,     // serial test: 1 kHz tone for 5 s at full level
+  TestSlow,     // serial test: 1 Hz wave for 10 s, slow enough for a multimeter
 };
 
 namespace Audio {

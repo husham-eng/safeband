@@ -124,6 +124,17 @@ void playBeepPattern(Beep b) {
     case Beep::MissingClip: playNotes(missing, 3, 1); break;
     case Beep::LostAlert: playNotes(lost, 6, 2); break;
     case Beep::FindMe: playNotes(findMe, 4, FIND_ME_DURATION_MS / 700); break;
+    case Beep::TestTone:
+    case Beep::TestSlow: {
+      // Full level, whatever the volume, so the output can be measured.
+      static const Note tone[] = {{1000, 5000}};
+      static const Note slow[] = {{1, 10000}};
+      const int32_t saved = gainQ15;
+      gainQ15 = 32767;
+      playNotes(b == Beep::TestTone ? tone : slow, 1, 1);
+      gainQ15 = saved;
+      break;
+    }
   }
 }
 
@@ -177,6 +188,9 @@ bool playWav(uint8_t id) {
     f.close();
     return false;
   }
+  Serial.printf("[audio] %s: %lu Hz, %u-bit, %u ch, %lu bytes (%.1f s)\n", path, (unsigned long)w.rate, w.bits,
+                w.channels, (unsigned long)w.dataSize,
+                (double)w.dataSize / ((w.bits / 8) * w.channels * (double)w.rate));
   setRate(w.rate);
   const size_t bytesPerFrame = (w.bits / 8) * w.channels;
   static uint8_t in[kFramesPerBlock * 4];
@@ -215,11 +229,18 @@ void audioTask(void*) {
     notify();
     ampEnable(true);
     if (cmd.type == CmdType::Clip) {
-      if (!ClipStore::exists(cmd.arg) || !playWav(cmd.arg)) playBeepPattern(Beep::MissingClip);
+      Serial.printf("[audio] play clip %u (volume %u%%, output %s)\n", cmd.arg, vol, Audio::outputName());
+      if (!ClipStore::exists(cmd.arg)) {
+        Serial.printf("[audio] clip %u is not stored: short beep instead\n", cmd.arg);
+        playBeepPattern(Beep::MissingClip);
+      } else if (!playWav(cmd.arg)) {
+        playBeepPattern(Beep::MissingClip);
+      }
     } else {
       playBeepPattern((Beep)cmd.arg);
     }
     finishOutput();
+    Serial.println("[audio] done");
     playing = false;
     playingClip = 0xFF;
     // Only report idle if nothing else is waiting (avoids flicker in the app).

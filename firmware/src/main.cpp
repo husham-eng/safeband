@@ -127,6 +127,34 @@ void updateBattery(uint32_t now) {
 }
 }  // namespace
 
+// Serial monitor test commands (type a letter or digit in the monitor):
+//   t       1 kHz tone on the speaker for 5 s
+//   s       slow 1 Hz wave for 10 s: a multimeter on D25 swings ~0.7-2.6 V
+//   0-9     play message 0-9
+//   i       print version, sound output and stored messages
+//   x       stop
+void handleSerial() {
+  while (Serial.available()) {
+    const char c = Serial.read();
+    if (c >= '0' && c <= '9') {
+      Audio::playClip(c - '0');
+    } else if (c == 't') {
+      Serial.println("[test] 1 kHz tone for 5 s");
+      Audio::playBeep(Beep::TestTone);
+    } else if (c == 's') {
+      Serial.println("[test] slow wave for 10 s: measure D25 to GND with a multimeter (DC volts)");
+      Audio::playBeep(Beep::TestSlow);
+    } else if (c == 'x') {
+      Audio::stop();
+      Serial.println("[test] stop");
+    } else if (c == 'i') {
+      Serial.printf("[info] SafeBand firmware %s, sound output %s, volume %u%%, messages stored mask 0x%08lx\n",
+                    SAFEBAND_FW_VERSION, Audio::outputName(), Audio::volume(),
+                    (unsigned long)ClipStore::clipMask());
+    }
+  }
+}
+
 void setup() {
   Serial.begin(115200);
   Serial.printf("\nSafeBand firmware %s\n", SAFEBAND_FW_VERSION);
@@ -140,6 +168,8 @@ void setup() {
   checkFactoryReset();
 
   Audio::playBeep(Beep::Ack);  // "I'm on"
+  Serial.printf("SafeBand firmware %s ready, sound output %s. Type i, t, s or 0-9 here to test.\n",
+                SAFEBAND_FW_VERSION, Audio::outputName());
 }
 
 void loop() {
@@ -154,6 +184,7 @@ void loop() {
     BleLink::setFindMeActive(false);
   }
 
+  handleSerial();
   Leds::update();
   delay(10);
 }
