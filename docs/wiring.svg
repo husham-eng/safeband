@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 820" role="img" aria-label="SafeBand wiring: LiPo battery to TP4056 charger, power switch, HT7333 regulator to ESP32 3V3; MAX98357A amplifier on GPIO25, 26, 22 and 21 with speaker; red LED on GPIO19 and green LED on GPIO18 through 220 ohm; battery divider 100k/100k to GPIO34" font-family="Arial, 'Noto Sans Arabic', sans-serif" font-size="13">
+  <defs>
+    <g id="gnd" stroke="#222" stroke-width="2" fill="none">
+      <line x1="0" y1="0" x2="0" y2="12"/>
+      <line x1="-11" y1="12" x2="11" y2="12"/>
+      <line x1="-7" y1="17" x2="7" y2="17"/>
+      <line x1="-3" y1="22" x2="3" y2="22"/>
+    </g>
+  </defs>
+  <rect width="1220" height="820" fill="#ffffff"/>
+
+  <!-- ================= ESP32 DevKit V1 (30 pin) ================= -->
+  <rect x="500" y="60" width="220" height="660" rx="10" fill="#14365e"/>
+  <rect x="548" y="74" width="124" height="58" rx="4" fill="#b8c2cc"/>
+  <text x="610" y="99" text-anchor="middle" font-weight="700" fill="#14365e">ESP32</text>
+  <text x="610" y="118" text-anchor="middle" font-size="11" fill="#14365e">WROOM-32</text>
+  <text x="610" y="400" text-anchor="middle" font-weight="700" font-size="16" fill="#fff">ESP32</text>
+  <text x="610" y="420" text-anchor="middle" font-size="12" fill="#cfe0f5">DevKit V1</text>
+  <text x="610" y="440" text-anchor="middle" font-size="12" fill="#cfe0f5">(30 pin)</text>
+  <rect x="588" y="708" width="44" height="22" rx="3" fill="#9aa5b1"/>
+  <text x="610" y="748" text-anchor="middle" font-size="11" fill="#555">USB</text>
+  <!-- left pins -->
+  <g font-size="12" fill="#fff">
+    <g fill="#6d7f95"><circle cx="512" cy="150" r="4"/><circle cx="512" cy="186" r="4"/><circle cx="512" cy="222" r="4"/><circle cx="512" cy="294" r="4"/><circle cx="512" cy="330" r="4"/><circle cx="512" cy="366" r="4"/><circle cx="512" cy="474" r="4"/><circle cx="512" cy="510" r="4"/><circle cx="512" cy="546" r="4"/><circle cx="512" cy="582" r="4"/><circle cx="512" cy="618" r="4"/><circle cx="512" cy="654" r="4"/></g>
+    <g fill="#ffd166"><circle cx="512" cy="258" r="5"/><circle cx="512" cy="402" r="5"/><circle cx="512" cy="438" r="5"/></g>
+    <g fill="#9fb3c8"><text x="522" y="154">EN</text><text x="522" y="190">VP</text><text x="522" y="226">VN</text><text x="522" y="298">D35</text><text x="522" y="334">D32</text><text x="522" y="370">D33</text><text x="522" y="478">D27</text><text x="522" y="514">D14</text><text x="522" y="550">D12</text><text x="522" y="586">D13</text><text x="522" y="622">GND</text><text x="522" y="658">VIN</text></g>
+    <g font-weight="700"><text x="522" y="262">D34</text><text x="522" y="406">D25</text><text x="522" y="442">D26</text></g>
+  </g>
+  <!-- right pins -->
+  <g font-size="12" fill="#fff" text-anchor="end">
+    <g fill="#6d7f95"><circle cx="708" cy="150" r="4"/><circle cx="708" cy="222" r="4"/><circle cx="708" cy="258" r="4"/><circle cx="708" cy="402" r="4"/><circle cx="708" cy="438" r="4"/><circle cx="708" cy="474" r="4"/><circle cx="708" cy="510" r="4"/><circle cx="708" cy="546" r="4"/><circle cx="708" cy="582" r="4"/></g>
+    <g fill="#ffd166"><circle cx="708" cy="186" r="5"/><circle cx="708" cy="294" r="5"/><circle cx="708" cy="330" r="5"/><circle cx="708" cy="366" r="5"/><circle cx="708" cy="618" r="5"/><circle cx="708" cy="654" r="5"/></g>
+    <g fill="#9fb3c8"><text x="698" y="154">D23</text><text x="698" y="226">TX0</text><text x="698" y="262">RX0</text><text x="698" y="406">D5</text><text x="698" y="442">TX2</text><text x="698" y="478">RX2</text><text x="698" y="514">D4</text><text x="698" y="550">D2</text><text x="698" y="586">D15</text></g>
+    <g font-weight="700"><text x="698" y="190">D22</text><text x="698" y="298">D21</text><text x="698" y="334">D19</text><text x="698" y="370">D18</text><text x="698" y="622">GND</text><text x="698" y="658">3V3</text></g>
+  </g>
+
+  <!-- ================= wires: I2S amplifier ================= -->
+  <g fill="none" stroke-width="3" stroke-linejoin="round">
+    <path d="M500,402 H470 V200 H390" stroke="#2563eb"/>
+    <path d="M500,438 H455 V236 H390" stroke="#0891b2"/>
+    <path d="M720,186 H750 V40 H425 V272 H390" stroke="#7c3aed"/>
+    <path d="M720,294 H765 V24 H410 V344 H390" stroke="#db2777"/>
+  </g>
+  <g font-size="11" font-weight="700">
+        <text x="586" y="36" fill="#7c3aed">D22 → DIN</text>
+    <text x="586" y="20" fill="#db2777">D21 → SD</text>
+  </g>
+
+  <!-- MAX98357A -->
+  <rect x="210" y="170" width="180" height="220" rx="8" fill="#e8f0fb" stroke="#1e3a8a" stroke-width="2"/>
+  <text x="300" y="148" text-anchor="middle" font-weight="700" font-size="15">MAX98357A</text>
+  <text x="300" y="164" text-anchor="middle" font-size="12" fill="#444">مضخم الصوت I2S</text>
+  <g font-size="12" text-anchor="end">
+    <text x="382" y="204">LRC</text><text x="382" y="240">BCLK</text><text x="382" y="276">DIN</text>
+    <text x="382" y="312" fill="#888">GAIN (اتركه)</text><text x="382" y="348">SD</text>
+  </g>
+  <g fill="#1e3a8a"><circle cx="390" cy="200" r="4"/><circle cx="390" cy="236" r="4"/><circle cx="390" cy="272" r="4"/><circle cx="390" cy="308" r="4" fill="#bbb"/><circle cx="390" cy="344" r="4"/><circle cx="210" cy="250" r="4"/><circle cx="210" cy="310" r="4"/><circle cx="250" cy="390" r="4"/><circle cx="300" cy="390" r="4"/></g>
+  <g font-size="12"><text x="218" y="254">+</text><text x="218" y="314">−</text><text x="250" y="380" text-anchor="middle">GND</text><text x="300" y="380" text-anchor="middle">VIN</text></g>
+
+  <!-- speaker -->
+  <g fill="none" stroke-width="2.5">
+    <path d="M210,250 H175 V270 H140" stroke="#222"/>
+    <path d="M210,310 H160 V290 H140" stroke="#222"/>
+  </g>
+  <rect x="122" y="260" width="18" height="40" fill="#d1d5db" stroke="#222" stroke-width="2"/>
+  <polygon points="122,260 92,236 92,324 122,300" fill="#e5e7eb" stroke="#222" stroke-width="2"/>
+  <text x="104" y="350" text-anchor="middle" font-weight="700">سماعة</text>
+  <text x="104" y="366" text-anchor="middle" font-size="12">8Ω  0.5–1W</text>
+
+  <!-- amp GND / VIN -->
+  <path d="M250,390 V410" stroke="#222" stroke-width="2.5"/>
+  <use href="#gnd" x="250" y="410"/>
+  <path d="M300,390 V770" stroke="#dc2626" stroke-width="3" fill="none"/>
+
+  <!-- ================= battery divider ================= -->
+  <path d="M500,258 H485 V580 H430" stroke="#0d9488" stroke-width="3" fill="none"/>
+  <circle cx="430" cy="580" r="5" fill="#0d9488"/>
+  <text x="458" y="598" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">ADC</text>
+  <!-- R1 to VBAT -->
+  <path d="M430,580 V640 M430,700 V770" stroke="#222" stroke-width="2.5" fill="none"/>
+  <rect x="422" y="640" width="16" height="60" fill="#fde68a" stroke="#222" stroke-width="2"/>
+  <text x="446" y="664" font-size="12" font-weight="700">R1</text>
+  <text x="446" y="680" font-size="12">100kΩ</text>
+  <!-- R2 to GND -->
+  <path d="M430,580 H420 M370,580 H355 V592" stroke="#222" stroke-width="2.5" fill="none"/>
+  <rect x="370" y="572" width="50" height="16" fill="#fde68a" stroke="#222" stroke-width="2"/>
+  <text x="395" y="564" text-anchor="middle" font-size="12"><tspan font-weight="700">R2</tspan> 100kΩ</text>
+  <use href="#gnd" x="355" y="592"/>
+  <text x="395" y="540" text-anchor="middle" font-size="12" fill="#0d9488">مقسم جهد</text>
+
+  <!-- ================= LEDs ================= -->
+  <g fill="none" stroke-width="3">
+    <path d="M720,330 H790 M840,330 H875 M895,330 H960 V392" stroke="#dc2626"/>
+    <path d="M720,366 H790 M840,366 H875 M895,366 H960" stroke="#16a34a"/>
+  </g>
+  <rect x="790" y="323" width="50" height="14" fill="#fde68a" stroke="#222" stroke-width="2"/>
+  <rect x="790" y="359" width="50" height="14" fill="#fde68a" stroke="#222" stroke-width="2"/>
+  <polygon points="875,319 875,341 895,330" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>
+  <line x1="895" y1="319" x2="895" y2="341" stroke="#7f1d1d" stroke-width="2.5"/>
+  <polygon points="875,355 875,377 895,366" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+  <line x1="895" y1="355" x2="895" y2="377" stroke="#14532d" stroke-width="2.5"/>
+  <circle cx="960" cy="366" r="5" fill="#222"/>
+  <path d="M960,392 V398" stroke="#222" stroke-width="2.5"/>
+  <use href="#gnd" x="960" y="398"/>
+  <g font-size="12">
+    <text x="815" y="314" text-anchor="middle">220Ω</text>
+    <text x="815" y="392" text-anchor="middle">220Ω</text>
+    <text x="885" y="310" text-anchor="middle" font-weight="700" fill="#b91c1c">LED أحمر</text>
+    <text x="885" y="396" text-anchor="middle" font-weight="700" fill="#15803d">LED أخضر</text>
+    <text x="990" y="334">الساق الطويلة (+)</text>
+    <text x="990" y="350">جهة المقاومة</text>
+  </g>
+
+  <!-- ================= power ================= -->
+  <!-- ESP32 GND -->
+  <path d="M720,618 H740 V622" stroke="#222" stroke-width="2.5" fill="none"/>
+  <use href="#gnd" x="740" y="622"/>
+  <!-- 3V3 from regulator -->
+  <path d="M720,654 H770" stroke="#ea580c" stroke-width="3"/>
+  <rect x="770" y="630" width="90" height="70" rx="6" fill="#ffedd5" stroke="#9a3412" stroke-width="2"/>
+  <text x="822" y="656" text-anchor="middle" font-weight="700">HT7333</text>
+  <text x="815" y="672" text-anchor="middle" font-size="11" fill="#555">3.3V</text>
+  <g font-size="10" fill="#9a3412"><text x="776" y="649">OUT</text><text x="788" y="694" text-anchor="middle">GND</text><text x="840" y="694" text-anchor="middle">IN</text></g>
+  <path d="M788,700 V708" stroke="#222" stroke-width="2.5"/>
+  <use href="#gnd" x="788" y="708"/>
+  <path d="M840,700 V770" stroke="#dc2626" stroke-width="3"/>
+  <circle cx="840" cy="770" r="5" fill="#dc2626"/>
+  <text x="815" y="616" text-anchor="middle" font-size="11" fill="#9a3412">C: 10µF ×2</text>
+
+  <!-- VBAT rail -->
+  <path d="M300,770 H900 V745" stroke="#dc2626" stroke-width="3" fill="none"/>
+  <circle cx="430" cy="770" r="5" fill="#dc2626"/>
+  <text x="600" y="796" text-anchor="middle" font-weight="700" fill="#dc2626">VBAT  3.7–4.2V (بعد المفتاح)</text>
+
+  <!-- switch -->
+  <circle cx="900" cy="745" r="4" fill="#222"/>
+  <line x1="900" y1="745" x2="920" y2="712" stroke="#222" stroke-width="2.5"/>
+  <circle cx="900" cy="705" r="4" fill="#222"/>
+  <path d="M900,705 V640 H940" stroke="#dc2626" stroke-width="3" fill="none"/>
+  <text x="928" y="742" font-weight="700">مفتاح</text>
+  <text x="928" y="758" font-size="12">ON/OFF</text>
+
+  <!-- TP4056 -->
+  <rect x="940" y="600" width="130" height="100" rx="6" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+  <rect x="983" y="586" width="44" height="16" rx="3" fill="#9aa5b1"/>
+  <text x="1005" y="578" text-anchor="middle" font-size="11" fill="#555">USB 5V</text>
+  <text x="1005" y="652" text-anchor="middle" font-weight="700">TP4056</text>
+  <text x="1005" y="668" text-anchor="middle" font-size="11" fill="#555">شاحن + حماية</text>
+  <g font-size="10" fill="#1e40af"><text x="946" y="636">OUT+</text><text x="980" y="694" text-anchor="middle">OUT−</text><text x="1064" y="636" text-anchor="end">B+</text><text x="1064" y="694" text-anchor="end">B−</text></g>
+  <path d="M980,700 V712" stroke="#222" stroke-width="2.5" fill="none"/>
+  <use href="#gnd" x="980" y="712"/>
+  <!-- battery -->
+  <path d="M1070,640 H1110" stroke="#dc2626" stroke-width="3"/>
+  <path d="M1070,690 H1110" stroke="#222" stroke-width="3"/>
+  <rect x="1110" y="615" width="90" height="100" rx="8" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+  <text x="1122" y="645" font-weight="700" fill="#dc2626">+</text>
+  <text x="1122" y="695" font-weight="700">−</text>
+  <text x="1160" y="660" text-anchor="middle" font-weight="700" font-size="12">LiPo</text>
+  <text x="1160" y="676" text-anchor="middle" font-size="11">3.7V</text>
+  <text x="1160" y="692" text-anchor="middle" font-size="11">800mAh</text>
+  <text x="1155" y="735" text-anchor="middle" font-size="12">بطارية</text>
+
+  <!-- note -->
+  <text x="1200" y="470" text-anchor="end" font-size="12" fill="#555">كل رموز الأرضي GND متصلة ببعضها</text>
+  <text x="1200" y="488" text-anchor="end" font-size="12" fill="#555">النقطة ● = توصيل، والتقاطع بلا نقطة = غير متصل</text>
+</svg>
