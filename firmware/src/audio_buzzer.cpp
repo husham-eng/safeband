@@ -353,6 +353,22 @@ bool testCommand(char c) {
     Serial.printf("[buzzer] type = %s (saved). Type t to hear it.\n", passive ? "passive" : "active");
     return true;
   }
+  if (c == 'd') {
+    stop();
+    vTaskDelay(pdMS_TO_TICKS(50));
+    passive = BUZZER_PASSIVE;
+    activeLow = BUZZER_ACTIVE_LOW;
+    toneHz = BUZZER_TONE_HZ;
+    buzz(false);
+    saveSettings();
+    Serial.println("[buzzer] settings reset to defaults (saved)");
+  }
+  if (c == 'd' || c == 'i') {
+    Serial.printf("[buzzer] type %s, trigger %s, tone %u Hz, message = %s\n", passive ? "passive (melodies)" : "active",
+                  activeLow ? "LOW" : "HIGH", toneHz,
+                  passive ? "melody ~10 s" : (BUZZER_ACTIVE_CONTINUOUS_MS > 0 ? "continuous beep" : "beep pattern"));
+    return c == 'd';  // 'i' also prints the general info line
+  }
   if (c == 'l') {
     stop();
     vTaskDelay(pdMS_TO_TICKS(50));
