@@ -25,7 +25,7 @@ Arabic interface, Android 8.0 or newer.
 GitHub Actions (`.github/workflows/android.yml`) builds the APK on every push
 that touches `app/`:
 
-- On `main`, it is published as the **app-latest** release:
+- On every push, it is published as the **app-latest** release:
   `https://github.com/husham-eng/safeband/releases/tag/app-latest`
   (open it on the phone and tap `SafeBand.apk`).
 - On any branch or pull request, it is attached to the workflow run as the
