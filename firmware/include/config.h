@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 // Firmware identity
 // ---------------------------------------------------------------------------
-#define SAFEBAND_FW_VERSION      "0.2.5"
+#define SAFEBAND_FW_VERSION      "0.3.0"
 #define SAFEBAND_PROTOCOL_VERSION 1
 #define SAFEBAND_NAME_PREFIX     "SafeBand-"   // + last 4 hex digits of MAC
 
@@ -37,7 +37,7 @@
 // Power the module from 3V3 (not 5V) so a HIGH pin really turns it off.
 #define PIN_BUZZER         23
 #define BUZZER_ACTIVE_LOW  1     // 1 = "low level trigger" module, 0 = high level trigger
-#define BUZZER_PASSIVE     0     // 0 = active buzzer (beeps by itself), 1 = passive (needs a tone)
+#define BUZZER_PASSIVE     0     // 0 = active buzzer (beeps), 1 = passive buzzer or speaker on a transistor (melodies)
 #define BUZZER_TONE_HZ     4000  // tone for a passive buzzer
 
 // Optional ISD1820 voice recorder module next to the buzzer: record ONE

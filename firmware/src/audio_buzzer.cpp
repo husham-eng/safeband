@@ -44,18 +44,41 @@ bool activeLow = BUZZER_ACTIVE_LOW;
 uint16_t toneHz = BUZZER_TONE_HZ;
 bool ledcOn = false;
 
-void buzz(bool on) {
-  if (passive && on) {
-    // Square wave at 50 % duty: the loudest drive for a passive buzzer.
+// Square wave of `hz` on the pin (0 = silent). Duty follows the volume, up to
+// 50 % (the loudest). Used for a passive buzzer or a speaker on a transistor.
+void toneOut(uint16_t hz) {
+  if (hz) {
+    const uint32_t duty = activeLow ? 255 - (128u * vol / 100) : (128u * vol / 100);
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-    ledcAttach(PIN_BUZZER, toneHz, 8);
-    ledcWriteTone(PIN_BUZZER, toneHz);
+    if (!ledcOn) ledcAttach(PIN_BUZZER, hz, 8);
+    ledcWriteTone(PIN_BUZZER, hz);
+    ledcWrite(PIN_BUZZER, duty);
 #else
-    ledcSetup(kLedcChannel, toneHz, 8);
-    ledcAttachPin(PIN_BUZZER, kLedcChannel);
-    ledcWriteTone(kLedcChannel, toneHz);
+    if (!ledcOn) {
+      ledcSetup(kLedcChannel, hz, 8);
+      ledcAttachPin(PIN_BUZZER, kLedcChannel);
+    }
+    ledcWriteTone(kLedcChannel, hz);
+    ledcWrite(kLedcChannel, duty);
 #endif
     ledcOn = true;
+    return;
+  }
+  if (ledcOn) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+    ledcDetach(PIN_BUZZER);
+#else
+    ledcDetachPin(PIN_BUZZER);
+#endif
+    pinMode(PIN_BUZZER, OUTPUT);
+    ledcOn = false;
+  }
+  digitalWrite(PIN_BUZZER, activeLow ? HIGH : LOW);  // idle = off
+}
+
+void buzz(bool on) {
+  if (passive) {
+    toneOut(on ? toneHz : 0);
     return;
   }
   if (ledcOn) {
@@ -121,6 +144,73 @@ void beepPattern(Beep b) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Melodies for a passive buzzer or a speaker on a transistor (type p = passive).
+// Short original tunes, one per message, repeated to about 10 s.
+struct Note {
+  uint16_t hz;  // 0 = rest
+  uint16_t ms;
+};
+
+enum : uint16_t {
+  N_C5 = 523, N_D5 = 587, N_E5 = 659, N_F5 = 698, N_G5 = 784, N_A5 = 880, N_B5 = 988,
+  N_C6 = 1047, N_D6 = 1175, N_E6 = 1319, N_F6 = 1397, N_G6 = 1568, N_A6 = 1760, N_C7 = 2093,
+};
+
+// Plays notes with a tiny gap between them so repeated notes stay separate.
+bool playNotes(const Note* n, size_t count) {
+  for (size_t i = 0; i < count; i++) {
+    toneOut(n[i].hz);
+    if (!wait(n[i].ms > 25 ? n[i].ms - 25 : n[i].ms)) return false;
+    toneOut(0);
+    if (!wait(25)) return false;
+  }
+  return true;
+}
+
+const Note mHello[] = {{N_C6, 180}, {N_E6, 180}, {N_G6, 180}, {N_C7, 420}, {0, 300}, {N_G6, 180}, {N_C7, 600}};   // 0 I see you
+const Note mGentle[] = {{N_A5, 450}, {N_F5, 450}, {0, 200}, {N_A5, 450}, {N_F5, 700}};                           // 1 don't fight
+const Note mCome[] = {{N_E6, 160}, {N_C6, 160}, {N_E6, 160}, {N_C6, 160}, {N_G6, 160}, {N_G6, 160}, {N_C7, 500}};    // 2 come now
+const Note mWater[] = {{N_C7, 110}, {N_G6, 110}, {N_E6, 110}, {N_C6, 110}, {0, 120}, {N_E6, 110}, {N_G6, 110}, {N_C7, 300}};  // 3 drink water
+const Note mHome[] = {{N_G5, 350}, {N_E5, 350}, {N_F5, 350}, {N_D5, 350}, {N_E5, 350}, {N_C5, 700}};               // 4 go home
+const Note mWellDone[] = {{N_C6, 140}, {N_E6, 140}, {N_G6, 140}, {N_C7, 400}, {0, 120}, {N_G6, 140}, {N_C7, 700}};  // 5 well done
+const Note mLost[] = {{N_A6, 350}, {N_E6, 350}, {N_A6, 350}, {N_E6, 350}};                                      // 31 come back
+const Note* const kMelodies[] = {mHello, mGentle, mCome, mWater, mHome, mWellDone};
+const size_t kMelodyLen[] = {7, 5, 7, 8, 6, 7};
+
+// Ids without a hand-written tune get a 5-note phrase from a pentatonic scale,
+// chosen from the id so each one is different.
+size_t makeMelody(uint8_t id, Note* out) {
+  static const uint16_t scale[] = {N_C6, N_D6, N_E6, N_G6, N_A6, N_C7};
+  size_t n = 0;
+  uint32_t x = id * 2654435761u;
+  for (int i = 0; i < 5; i++) {
+    out[n++] = {scale[(x >> (i * 3)) % 6], (uint16_t)(i == 4 ? 500 : 200)};
+  }
+  return n;
+}
+
+void playMelodyFor10s(uint8_t id) {
+  Note gen[8];
+  const Note* m;
+  size_t len;
+  if (id == CLIP_OUT_OF_RANGE) {
+    m = mLost;
+    len = 4;
+  } else if (id < 6) {
+    m = kMelodies[id];
+    len = kMelodyLen[id];
+  } else {
+    len = makeMelody(id, gen);
+    m = gen;
+  }
+  const uint32_t start = millis();
+  while (millis() - start < kClipTotalMs) {
+    if (!playNotes(m, len)) return;
+    if (!wait(kClipRepeatGap)) return;
+  }
+}
+
 // Message ids 0-5 have hand-picked patterns (ids from docs/BLE_PROTOCOL.md).
 // Any other id: two quick ticks, then one long beep per tens digit and one
 // short beep per units digit, so every id sounds different.
@@ -168,6 +258,8 @@ void buzzerTask(void*) {
       wait(ISD_MESSAGE_MS);
       digitalWrite(PIN_ISD_PLAYL, LOW);
 #endif
+    } else if (passive) {
+      if (vol) playMelodyFor10s(cmd.arg);  // a tune per message
     } else if (cmd.arg == CLIP_OUT_OF_RANGE) {
       beepPattern(Beep::LostAlert);
     } else {
