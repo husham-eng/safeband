@@ -42,7 +42,7 @@
 // message on it (its REC button), and the band plays it instead of beeping
 // for message ISD_CLIP_ID (default 31 = "come back, you are too far", also
 // played by the band itself when the phone is lost). -1 = not fitted.
-#define PIN_ISD_PLAYL      -1    // 27 when wired to the module's PLAYL pin
+#define PIN_ISD_PLAYL      -1    // 27 when wired to the module's P-L pin
 #define ISD_CLIP_ID        31
 #define ISD_MESSAGE_MS     10000 // ISD1820 holds up to ~10 s
 

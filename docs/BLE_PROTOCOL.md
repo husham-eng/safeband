@@ -105,6 +105,8 @@ Text like `fw=0.2.0;proto=1;clips=32;maxClip=524288;free=1234567;audio=buzzer`.
   id's beep pattern and returns `Ok`; uploads still work but are not heard.
   The app should say "beep mode" next to the message buttons and may hide
   recording/upload. `SET_VOLUME` 0 mutes, any other value is full volume.
+  If an ISD1820 module is fitted (`PIN_ISD_PLAYL`), message `ISD_CLIP_ID`
+  (31 by default) plays the one voice message recorded on that module.
 
 Firmware 0.1.0 has no `audio` key: treat it as `i2s`. Battery level reads
 `0xFF` (unknown) when no battery is wired (USB power).
