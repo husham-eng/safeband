@@ -1,0 +1,32 @@
+# PlatformIO / firmware
+.pio/
+.pioenvs/
+.piolibdeps/
+firmware/.vscode/
+compile_commands.json
+
+# Android (app/)
+*.iml
+.gradle/
+local.properties
+.idea/
+app/build/
+app/**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Python tools
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
