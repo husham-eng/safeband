@@ -136,6 +136,13 @@ void buzzerTask(void*) {
     notify();
     if (cmd.type == CmdType::Beep) {
       beepPattern((Beep)cmd.arg);
+#if PIN_ISD_PLAYL >= 0
+    } else if (cmd.arg == ISD_CLIP_ID) {
+      // PLAYL plays while held HIGH and stops when released (or at the end).
+      digitalWrite(PIN_ISD_PLAYL, HIGH);
+      wait(ISD_MESSAGE_MS);
+      digitalWrite(PIN_ISD_PLAYL, LOW);
+#endif
     } else if (cmd.arg == CLIP_OUT_OF_RANGE) {
       beepPattern(Beep::LostAlert);
     } else {
@@ -163,6 +170,10 @@ bool begin(StateCallback onStateChange) {
   stateCb = onStateChange;
   pinMode(PIN_BUZZER, OUTPUT);
   buzz(false);
+#if PIN_ISD_PLAYL >= 0
+  pinMode(PIN_ISD_PLAYL, OUTPUT);
+  digitalWrite(PIN_ISD_PLAYL, LOW);
+#endif
 
   Preferences prefs;
   prefs.begin("safeband", true);
