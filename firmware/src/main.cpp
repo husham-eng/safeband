@@ -135,7 +135,8 @@ void updateBattery(uint32_t now) {
 //   i       print version, sound output and stored messages
 //   x       stop
 //   p       buzzer: switch active/passive type (remembered)
-//   f       buzzer: next tone 2000-4000 Hz for a passive buzzer (remembered)
+//   f       buzzer: next tone 2000-5000 Hz for a passive buzzer (remembered)
+//   l       buzzer: switch LOW/HIGH trigger, HIGH when driven through an NPN (remembered)
 //   h       pin test: D25 fully ON (3.3 V) for 5 s, then the band restarts
 //   r       DAC test: D25 rises slowly 0 -> 3.2 V over 8 s, then the band restarts
 void handleSerial() {
