@@ -1,0 +1,47 @@
+name: Android app build
+
+on:
+  push:
+    paths: ["app/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["app/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the APK and run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug testDebugUnitTest
+          cp build/outputs/apk/debug/*.apk SafeBand.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SafeBand-apk
+          path: app/SafeBand.apk
+      # On every push (not pull_request runs), also publish the APK as the
+      # "app-latest" GitHub release so it can be downloaded straight from the
+      # phone's browser, without signing in to GitHub.
+      - name: Publish "app-latest" release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app-latest --yes --cleanup-tag || true
+          gh release create app-latest SafeBand.apk \
+            --title "SafeBand app (latest build)" \
+            --notes "آخر نسخة من تطبيق سوار الأمان، بُنيت تلقائيًا من الفرع ${GITHUB_REF_NAME} (${GITHUB_SHA::7})." \
+            --target "$GITHUB_SHA" --prerelease
