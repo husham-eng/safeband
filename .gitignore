@@ -4,6 +4,7 @@
 .piolibdeps/
 firmware/.vscode/
 compile_commands.json
+firmware/include/secrets.h
 
 # Android (app/)
 *.iml

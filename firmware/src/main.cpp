@@ -104,7 +104,7 @@ void updateLostAlert(uint32_t now) {
   if (lastLostAlert && now - lastLostAlert < LOST_ALERT_REPEAT_MS) return;
   lastLostAlert = now;
   Serial.println("[main] phone lost: playing come-back alert");
-  if (ClipStore::exists(CLIP_OUT_OF_RANGE)) {
+  if (Audio::canPlay(CLIP_OUT_OF_RANGE)) {
     Audio::playClip(CLIP_OUT_OF_RANGE);
   } else {
     Audio::playBeep(Beep::LostAlert);
@@ -116,8 +116,8 @@ void updateBattery(uint32_t now) {
     lastBatteryRead = now ? now : 1;
     const uint8_t pct = Battery::percent();
     BleLink::setBattery(pct);
-    BleLink::setLowBattery(pct <= BATTERY_LOW_PCT);
-    lowBattery = pct <= BATTERY_LOW_PCT;
+    lowBattery = pct != 0xFF && pct <= BATTERY_LOW_PCT;  // 0xFF = no battery (USB power)
+    BleLink::setLowBattery(lowBattery);
   }
   // Low battery: a short red blink every 5 s on top of the normal pattern.
   if (lowBattery && now - lastLowBatteryFlash >= 5000) {

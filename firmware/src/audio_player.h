@@ -1,5 +1,6 @@
 // Plays WAV clips from LittleFS (and simple beep patterns) through an I2S
-// amplifier such as the MAX98357A. Playback runs in its own FreeRTOS task, so
+// amplifier such as the MAX98357A, or (AUDIO_OUTPUT_BUZZER) plays one beep
+// pattern per clip id on a buzzer module. Playback runs in its own FreeRTOS task, so
 // calls from loop() or Bluetooth callbacks return immediately.
 #pragma once
 
@@ -25,4 +26,7 @@ void setVolume(uint8_t percent);  // 0-100, saved across restarts
 uint8_t volume();
 bool isPlaying();
 uint8_t currentClip();  // 0xFF when idle or playing a beep
+// True when playClip(id) gives that message (a stored WAV, or any id on a buzzer).
+bool canPlay(uint8_t id);
+const char* outputName();  // "i2s" or "buzzer", reported in the Info characteristic
 }  // namespace Audio

@@ -1,3 +1,5 @@
+#include "config.h"
+#if AUDIO_OUTPUT == AUDIO_OUTPUT_I2S
 #include "audio_player.h"
 
 #include <Arduino.h>
@@ -293,5 +295,9 @@ void setVolume(uint8_t percent) {
 uint8_t volume() { return vol; }
 bool isPlaying() { return playing; }
 uint8_t currentClip() { return playingClip; }
+bool canPlay(uint8_t id) { return ClipStore::exists(id); }
+const char* outputName() { return "i2s"; }
 
 }  // namespace Audio
+
+#endif  // AUDIO_OUTPUT == AUDIO_OUTPUT_I2S
