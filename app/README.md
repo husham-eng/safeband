@@ -19,6 +19,9 @@ Arabic interface, Android 8.0 or newer.
 - The clip the band plays by itself when it loses the phone (clip 31) can be
   recorded from the "تنبيه الابتعاد" card.
 - Battery level, signal strength, volume, find-me, speaker test, red/green LED.
+- Buzzer bands (firmware 0.2.0+, Info `audio=buzzer`): the buttons play beep
+  patterns, recording/upload is hidden, volume is on/off, and the battery shows
+  "USB" when the band reports none.
 
 ## Getting the APK (no Android Studio needed)
 

@@ -108,7 +108,9 @@ class MainActivity : AppCompatActivity() {
         b.volumeSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) {}
             override fun onStopTrackingTouch(slider: Slider) {
-                BandClient.setVolume(slider.value.toInt())
+                val v = slider.value.toInt()
+                // Buzzer bands only know on (any value) and off (0).
+                BandClient.setVolume(if (BandClient.state.value.buzzer && v > 0) 100 else v)
             }
         })
 
@@ -172,7 +174,8 @@ class MainActivity : AppCompatActivity() {
         }
         b.linkText.text = text
         b.linkText.setTextColor(ContextCompat.getColor(this, color))
-        b.batteryText.text = "البطارية: " + (s.battery?.let { "$it%" } ?: "—") +
+        b.batteryText.text = "البطارية: " +
+            (s.battery?.let { "$it%" } ?: if (s.link == Link.READY) "غير معروفة (USB)" else "—") +
             (if (s.status?.lowBattery == true) " (منخفضة)" else "")
         b.signalText.text = "الإشارة: " + (s.rssi?.let { "$it dBm" } ?: "—")
         val pct = s.rssi?.let { ((it + 100) * 100 / 60).coerceIn(0, 100) } ?: 0
@@ -189,9 +192,10 @@ class MainActivity : AppCompatActivity() {
         val ready = s.link == Link.READY
         val busy = s.upload != null
         for ((id, btn) in clipButtons) {
-            val stored = s.status?.hasClip(id)
-            btn.text = Prefs.label(this, id) + when (stored) {
-                false -> "\n(غير مسجّل في السوار — اضغط مطولًا للتسجيل)"
+            val stored = if (s.buzzer) null else s.status?.hasClip(id)
+            btn.text = Prefs.label(this, id) + when {
+                s.buzzer -> "\n(وضع الصفير: نغمة رقم ${id + 1})"
+                stored == false -> "\n(غير مسجّل في السوار — اضغط مطولًا للتسجيل)"
                 else -> ""
             }
             btn.isEnabled = ready && !busy
@@ -200,15 +204,25 @@ class MainActivity : AppCompatActivity() {
             btn.strokeWidth = if (playing) 6 else 0
             btn.strokeColor = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.green))
         }
-        val lostStored = s.status?.hasClip(Protocol.CLIP_OUT_OF_RANGE)
+        val lostStored = if (s.buzzer) null else s.status?.hasClip(Protocol.CLIP_OUT_OF_RANGE)
         b.lostClipButton.text = "رسالة يشغلها السوار عند الابتعاد: " + Prefs.label(this, Protocol.CLIP_OUT_OF_RANGE) +
             (if (lostStored == false) "\n(غير مسجّلة، سيصدر السوار صفيرًا بدلًا منها)" else "")
+        b.lostClipButton.isVisible = !s.buzzer
         b.lostClipButton.isEnabled = ready && !busy
         for (v in listOf(b.stopButton, b.findMeButton, b.beepButton, b.greenButton, b.redButton, b.autoLedButton, b.volumeSlider)) {
             v.isEnabled = ready && !busy
         }
-        s.status?.let { if (!b.volumeSlider.isPressed) b.volumeSlider.value = (it.volume / 10 * 10).toFloat().coerceIn(0f, 100f) }
-        b.volumeText.text = "مستوى الصوت: " + (s.status?.volume?.let { "$it%" } ?: "—")
+        s.status?.let {
+            if (!b.volumeSlider.isPressed) {
+                val v = if (s.buzzer) (if (it.volume == 0) 0 else 100) else it.volume / 10 * 10
+                b.volumeSlider.value = v.toFloat().coerceIn(0f, 100f)
+            }
+        }
+        b.volumeText.text = if (s.buzzer) {
+            "الصفير: " + when (s.status?.volume) { null -> "—"; 0 -> "مكتوم"; else -> "يعمل" } + " (اسحب لليسار للكتم)"
+        } else {
+            "مستوى الصوت: " + (s.status?.volume?.let { "$it%" } ?: "—")
+        }
 
         b.uploadBox.isVisible = busy
         s.upload?.let { u ->
@@ -225,14 +239,16 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------- clips
 
     private fun onClipTap(id: Int) {
-        val st = BandClient.state.value.status
-        if (st != null && !st.hasClip(id)) clipMenu(id) else BandClient.play(id)
+        val s = BandClient.state.value
+        if (!s.buzzer && s.status != null && !s.status.hasClip(id)) clipMenu(id) else BandClient.play(id)
     }
 
     private fun clipMenu(id: Int) {
         val label = Prefs.label(this, id)
         val ready = BandClient.state.value.link == Link.READY
-        val items = arrayOf(
+        val buzzer = BandClient.state.value.buzzer
+        // In buzzer mode only "play" and "rename" make sense (indices 0 and 4).
+        val all = arrayOf(
             "تشغيل في السوار",
             "تسجيل بصوتي",
             "توليد بصوت آلي من النص",
@@ -240,9 +256,11 @@ class MainActivity : AppCompatActivity() {
             "تغيير نص الزر",
             "حذف التسجيل من السوار",
         )
+        val shown = if (buzzer) listOf(0, 4) else all.indices.toList()
         MaterialAlertDialogBuilder(this)
             .setTitle(label)
-            .setItems(items) { _, which ->
+            .setItems(shown.map { all[it] }.toTypedArray()) { _, pos ->
+                val which = shown[pos]
                 if (which != 4 && !ready) {
                     toast("اتصل بالسوار أولًا")
                     return@setItems

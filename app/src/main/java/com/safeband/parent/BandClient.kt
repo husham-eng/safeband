@@ -58,7 +58,11 @@ data class BandState(
     val status: BandStatus? = null,
     val info: String? = null,
     val upload: UploadProgress? = null,
-)
+) {
+    /** Firmware 0.2.0+ reports "audio=buzzer" in Info: no voice, only beep patterns. */
+    val buzzer: Boolean
+        get() = info?.split(';')?.any { it.trim() == "audio=buzzer" } == true
+}
 
 class BandError(message: String) : Exception(message)
 private class PairingError(message: String) : Exception(message)
