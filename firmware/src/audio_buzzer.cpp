@@ -263,9 +263,10 @@ void buzzerTask(void*) {
     } else if (cmd.arg == CLIP_OUT_OF_RANGE) {
       beepPattern(Beep::LostAlert);
     } else if (BUZZER_ACTIVE_CONTINUOUS_MS > 0) {
-      // Active buzzer: one continuous beep for every message (easiest to hear).
-      static const Step one[] = {{BUZZER_ACTIVE_CONTINUOUS_MS, 0}};
-      run(one, 1, 1, 0);
+      // Active buzzer: fast beeping for BUZZER_ACTIVE_CONTINUOUS_MS, same for every message.
+      static const Step fast[] = {{BUZZER_FAST_ON_MS, BUZZER_FAST_OFF_MS}};
+      const uint32_t times = BUZZER_ACTIVE_CONTINUOUS_MS / (BUZZER_FAST_ON_MS + BUZZER_FAST_OFF_MS);
+      run(fast, 1, (uint8_t)min<uint32_t>(255, max<uint32_t>(1, times)), 0);
     } else {
       // Repeat the message's pattern so the whole message lasts about 10 s.
       const size_t n = clipPattern(cmd.arg, steps);
@@ -366,7 +367,7 @@ bool testCommand(char c) {
   if (c == 'd' || c == 'i') {
     Serial.printf("[buzzer] type %s, trigger %s, tone %u Hz, message = %s\n", passive ? "passive (melodies)" : "active",
                   activeLow ? "LOW" : "HIGH", toneHz,
-                  passive ? "melody ~10 s" : (BUZZER_ACTIVE_CONTINUOUS_MS > 0 ? "continuous beep" : "beep pattern"));
+                  passive ? "melody ~10 s" : (BUZZER_ACTIVE_CONTINUOUS_MS > 0 ? "fast beeping" : "beep pattern"));
     return c == 'd';  // 'i' also prints the general info line
   }
   if (c == 'l') {
