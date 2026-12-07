@@ -217,6 +217,7 @@ bool isPlaying() { return playing; }
 uint8_t currentClip() { return playingClip; }
 bool canPlay(uint8_t id) { return id < AUDIO_MAX_CLIPS; }
 const char* outputName() { return "buzzer"; }
+void release() { stop(); }
 
 }  // namespace Audio
 

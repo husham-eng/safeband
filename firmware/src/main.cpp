@@ -9,6 +9,7 @@
 
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include <driver/dac.h>
 
 #include "audio_player.h"
 #include "battery.h"
@@ -133,6 +134,8 @@ void updateBattery(uint32_t now) {
 //   0-9     play message 0-9
 //   i       print version, sound output and stored messages
 //   x       stop
+//   h       pin test: D25 fully ON (3.3 V) for 5 s, then the band restarts
+//   r       DAC test: D25 rises slowly 0 -> 3.2 V over 8 s, then the band restarts
 void handleSerial() {
   while (Serial.available()) {
     const char c = Serial.read();
@@ -147,6 +150,30 @@ void handleSerial() {
     } else if (c == 'x') {
       Audio::stop();
       Serial.println("[test] stop");
+    } else if (c == 'h') {
+      Serial.println("[test] D25 = 3.3 V for 5 s (LED on D25 should be bright, multimeter ~3.3 V)");
+      Audio::release();
+      dac_output_disable(DAC_CHANNEL_1);
+      pinMode(25, OUTPUT);
+      digitalWrite(25, HIGH);
+      delay(5000);
+      digitalWrite(25, LOW);
+      Serial.println("[test] D25 = 0 V. Restarting...");
+      delay(200);
+      ESP.restart();
+    } else if (c == 'r') {
+      Serial.println("[test] D25 rising 0 -> 3.2 V over 8 s (DAC). LED lights up near the end");
+      Audio::release();
+      for (int v = 0; v <= 255; v++) {
+        dacWrite(25, v);
+        if (v % 32 == 0) Serial.printf("[test] D25 about %.1f V\n", v * 3.3 / 255);
+        delay(31);
+      }
+      delay(2000);
+      dacWrite(25, 0);
+      Serial.println("[test] done. Restarting...");
+      delay(200);
+      ESP.restart();
     } else if (c == 'i') {
       Serial.printf("[info] SafeBand firmware %s, sound output %s, volume %u%%, messages stored mask 0x%08lx\n",
                     SAFEBAND_FW_VERSION, Audio::outputName(), Audio::volume(),

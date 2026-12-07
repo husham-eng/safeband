@@ -30,5 +30,7 @@ bool isPlaying();
 uint8_t currentClip();  // 0xFF when idle or playing a beep
 // True when playClip(id) gives that message (a stored WAV, or any id on a buzzer).
 bool canPlay(uint8_t id);
-const char* outputName();  // "i2s" or "buzzer", reported in the Info characteristic
+const char* outputName();  // "i2s", "dac" or "buzzer", reported in the Info characteristic
+// Stops sound and frees the output hardware (pin tests). Restart afterwards.
+void release();
 }  // namespace Audio

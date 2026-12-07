@@ -294,10 +294,10 @@ bool begin(StateCallback onStateChange) {
   pins.data_in_num = I2S_PIN_NO_CHANGE;
 
 #if AUDIO_OUTPUT == AUDIO_OUTPUT_DAC
-  // Built-in DAC: right channel = DAC1 = GPIO25.
+  // Built-in DAC: both channels on, GPIO25 (DAC1) and GPIO26 (DAC2) carry the same sound.
   (void)pins;
   const bool ok = i2s_driver_install(kPort, &cfg, 0, nullptr) == ESP_OK && i2s_set_pin(kPort, nullptr) == ESP_OK &&
-                  i2s_set_dac_mode(I2S_DAC_CHANNEL_RIGHT_EN) == ESP_OK;
+                  i2s_set_dac_mode(I2S_DAC_CHANNEL_BOTH_EN) == ESP_OK;
 #else
   const bool ok = i2s_driver_install(kPort, &cfg, 0, nullptr) == ESP_OK && i2s_set_pin(kPort, &pins) == ESP_OK;
 #endif
@@ -340,6 +340,12 @@ bool isPlaying() { return playing; }
 uint8_t currentClip() { return playingClip; }
 bool canPlay(uint8_t id) { return ClipStore::exists(id); }
 const char* outputName() { return kDac ? "dac" : "i2s"; }
+
+void release() {
+  stop();
+  delay(50);
+  i2s_driver_uninstall(kPort);  // frees the pins / DAC for a hardware test
+}
 
 }  // namespace Audio
 
