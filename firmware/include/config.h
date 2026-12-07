@@ -7,7 +7,7 @@
 // ---------------------------------------------------------------------------
 // Firmware identity
 // ---------------------------------------------------------------------------
-#define SAFEBAND_FW_VERSION      "0.3.0"
+#define SAFEBAND_FW_VERSION      "0.3.1"
 #define SAFEBAND_PROTOCOL_VERSION 1
 #define SAFEBAND_NAME_PREFIX     "SafeBand-"   // + last 4 hex digits of MAC
 
@@ -38,6 +38,7 @@
 #define PIN_BUZZER         23
 #define BUZZER_ACTIVE_LOW  1     // 1 = "low level trigger" module, 0 = high level trigger
 #define BUZZER_PASSIVE     0     // 0 = active buzzer (beeps), 1 = passive buzzer or speaker on a transistor (melodies)
+#define BUZZER_ACTIVE_CONTINUOUS_MS 7000  // active buzzer: every message = one beep this long (0 = per-message patterns)
 #define BUZZER_TONE_HZ     4000  // tone for a passive buzzer
 
 // Optional ISD1820 voice recorder module next to the buzzer: record ONE

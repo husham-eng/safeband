@@ -262,6 +262,10 @@ void buzzerTask(void*) {
       if (vol) playMelodyFor10s(cmd.arg);  // a tune per message
     } else if (cmd.arg == CLIP_OUT_OF_RANGE) {
       beepPattern(Beep::LostAlert);
+    } else if (BUZZER_ACTIVE_CONTINUOUS_MS > 0) {
+      // Active buzzer: one continuous beep for every message (easiest to hear).
+      static const Step one[] = {{BUZZER_ACTIVE_CONTINUOUS_MS, 0}};
+      run(one, 1, 1, 0);
     } else {
       // Repeat the message's pattern so the whole message lasts about 10 s.
       const size_t n = clipPattern(cmd.arg, steps);
