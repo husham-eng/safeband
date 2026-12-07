@@ -19,16 +19,18 @@
 #define PIN_LED_RED     19
 
 // Sound output. Pick one:
+//   AUDIO_OUTPUT_DAC    : ESP32 built-in DAC on GPIO25 -> amplifier -> 8 ohm
+//                         speaker (plays the voice clips). The amplifier can be
+//                         a PAM8403 / LM386, or an ISD1820 board in feed-through
+//                         (FT) mode, see docs/WIRING.md. Never connect a speaker
+//                         straight to a GPIO pin.
 //   AUDIO_OUTPUT_BUZZER : buzzer module (beep patterns only, no voice)
 //   AUDIO_OUTPUT_I2S    : MAX98357A amplifier + speaker (plays the voice clips)
-//   AUDIO_OUTPUT_DAC    : ESP32 built-in DAC on GPIO25 -> small amplifier
-//                         (PAM8403 / LM386) -> speaker (plays the voice clips).
-//                         Never connect a speaker straight to a GPIO pin.
 #define AUDIO_OUTPUT_I2S     1
 #define AUDIO_OUTPUT_BUZZER  2
 #define AUDIO_OUTPUT_DAC     3   // output pin is fixed: GPIO25 (DAC1)
 #ifndef AUDIO_OUTPUT
-#define AUDIO_OUTPUT         AUDIO_OUTPUT_BUZZER
+#define AUDIO_OUTPUT         AUDIO_OUTPUT_DAC
 #endif
 
 // Buzzer module (used when AUDIO_OUTPUT == AUDIO_OUTPUT_BUZZER).

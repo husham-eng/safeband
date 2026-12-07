@@ -81,8 +81,10 @@ void writeFrames(size_t frames) {
 void finishOutput() {
   // Flush a little silence so the last samples are heard, then mute.
   memset(frameBuf, 0, sizeof(frameBuf));
-  for (int i = 0; i < 4; i++) writeFrames(kFramesPerBlock);
-  i2s_zero_dma_buffer(kPort);
+  // DAC: fill every DMA buffer with mid-level silence and leave it looping
+  // there, so the output never jumps to 0 V (that would thump in the speaker).
+  for (int i = 0; i < (kDac ? 8 : 4); i++) writeFrames(kFramesPerBlock);
+  if (!kDac) i2s_zero_dma_buffer(kPort);
   ampEnable(false);
 }
 
@@ -261,7 +263,7 @@ bool begin(StateCallback onStateChange) {
   cfg.dma_buf_count = 6;
   cfg.dma_buf_len = kFramesPerBlock;
   cfg.use_apll = false;
-  cfg.tx_desc_auto_clear = true;  // output silence on underrun
+  cfg.tx_desc_auto_clear = !kDac;  // I2S: output zeros on underrun; DAC: repeat mid-level silence
 
   i2s_pin_config_t pins = {};
   pins.mck_io_num = I2S_PIN_NO_CHANGE;
@@ -282,7 +284,12 @@ bool begin(StateCallback onStateChange) {
     Serial.println("[audio] I2S init failed");
     return false;
   }
-  i2s_zero_dma_buffer(kPort);
+  if (kDac) {
+    memset(frameBuf, 0, sizeof(frameBuf));
+    for (int i = 0; i < 8; i++) writeFrames(kFramesPerBlock);
+  } else {
+    i2s_zero_dma_buffer(kPort);
+  }
 
   queue = xQueueCreate(4, sizeof(Cmd));
   xTaskCreatePinnedToCore(audioTask, "audio", 4096, nullptr, 5, nullptr, 1);
