@@ -18,8 +18,8 @@ struct Step {
 constexpr uint16_t S = 1000;  // short beep
 constexpr uint16_t L = 2500;  // long beep
 constexpr uint16_t G = 500;   // gap between beeps
-constexpr uint8_t kClipRepeat = 2;      // each message pattern is played twice
-constexpr uint16_t kClipRepeatGap = 1500;
+constexpr uint32_t kClipTotalMs = 10000;  // each message lasts about 10 s
+constexpr uint16_t kClipRepeatGap = 1500;  // pause between repeats of its pattern
 constexpr size_t kMaxSteps = 16;
 
 enum class CmdType : uint8_t { Clip, Beep };
@@ -171,7 +171,12 @@ void buzzerTask(void*) {
     } else if (cmd.arg == CLIP_OUT_OF_RANGE) {
       beepPattern(Beep::LostAlert);
     } else {
-      run(steps, clipPattern(cmd.arg, steps), kClipRepeat, kClipRepeatGap);
+      // Repeat the message's pattern so the whole message lasts about 10 s.
+      const size_t n = clipPattern(cmd.arg, steps);
+      uint32_t once = kClipRepeatGap;
+      for (size_t i = 0; i < n; i++) once += steps[i].on + steps[i].off;
+      const uint32_t times = max<uint32_t>(1, (kClipTotalMs + kClipRepeatGap) / once);
+      run(steps, n, (uint8_t)times, kClipRepeatGap);
     }
     buzz(false);
     playing = false;
